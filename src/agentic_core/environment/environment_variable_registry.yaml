@@ -1,0 +1,304 @@
+# Environment Variable Registry - Authoritative list of environment variables
+# This prevents implicit assumptions about the environment.
+
+version: "1.0"
+last_updated: "2025-01-18"
+
+# Registry metadata
+metadata:
+  schema_version: "1.0"
+  domain: "general"  # Can be specialized: financial, legal, healthcare, etc.
+  update_policy: "on_change"
+
+# Variable definitions
+variables:
+  # ============================================
+  # TEMPORAL VARIABLES
+  # ============================================
+  - name: "current_time"
+    type: "continuous"
+    description: "Current timestamp in epoch seconds"
+    range: [0, null]
+    volatility: "real_time"
+    source: "system"
+    update_cadence: "per_step"
+    reliability_score: 1.0
+    observable: true
+
+  - name: "time_of_day"
+    type: "continuous"
+    description: "Time of day as fraction (0-1)"
+    range: [0, 1]
+    volatility: "real_time"
+    source: "derived"
+    update_cadence: "per_step"
+    reliability_score: 1.0
+    observable: true
+
+  - name: "day_of_week"
+    type: "discrete"
+    description: "Day of week (0=Monday, 6=Sunday)"
+    range: [0, 6]
+    volatility: "slow"
+    source: "derived"
+    update_cadence: "daily"
+    reliability_score: 1.0
+    observable: true
+
+  # ============================================
+  # AGENT STATE VARIABLES
+  # ============================================
+  - name: "agent_resources"
+    type: "continuous"
+    description: "Available computational/operational resources"
+    range: [0, 1]
+    volatility: "moderate"
+    source: "internal"
+    update_cadence: "per_step"
+    reliability_score: 0.95
+    observable: true
+
+  - name: "agent_confidence"
+    type: "continuous"
+    description: "Agent's confidence in current beliefs"
+    range: [0, 1]
+    volatility: "fast"
+    source: "internal"
+    update_cadence: "per_decision"
+    reliability_score: 0.8
+    observable: true
+
+  - name: "active_goals"
+    type: "vector"
+    description: "Currently active goal IDs"
+    dimensions: null  # Variable
+    volatility: "moderate"
+    source: "internal"
+    update_cadence: "on_change"
+    reliability_score: 1.0
+    observable: true
+
+  - name: "constraint_violations"
+    type: "discrete"
+    description: "Number of active constraint violations"
+    range: [0, null]
+    volatility: "moderate"
+    source: "internal"
+    update_cadence: "per_step"
+    reliability_score: 1.0
+    observable: true
+
+  # ============================================
+  # TASK/MISSION VARIABLES
+  # ============================================
+  - name: "task_progress"
+    type: "continuous"
+    description: "Progress on current task (0-1)"
+    range: [0, 1]
+    volatility: "moderate"
+    source: "derived"
+    update_cadence: "per_action"
+    reliability_score: 0.9
+    observable: true
+
+  - name: "task_deadline"
+    type: "continuous"
+    description: "Time remaining until task deadline (seconds)"
+    range: [0, null]
+    volatility: "real_time"
+    source: "external"
+    update_cadence: "per_step"
+    reliability_score: 0.95
+    observable: true
+
+  - name: "task_priority"
+    type: "discrete"
+    description: "Priority level of current task (1-5)"
+    range: [1, 5]
+    volatility: "slow"
+    source: "external"
+    update_cadence: "on_change"
+    reliability_score: 1.0
+    observable: true
+
+  # ============================================
+  # USER/STAKEHOLDER VARIABLES
+  # ============================================
+  - name: "user_satisfaction"
+    type: "continuous"
+    description: "Estimated user satisfaction level"
+    range: [0, 1]
+    volatility: "moderate"
+    source: "inference"
+    update_cadence: "per_interaction"
+    reliability_score: 0.7
+    observable: false  # Latent - must be inferred
+
+  - name: "user_engagement"
+    type: "continuous"
+    description: "User engagement/attention level"
+    range: [0, 1]
+    volatility: "fast"
+    source: "inference"
+    update_cadence: "per_interaction"
+    reliability_score: 0.75
+    observable: false  # Latent
+
+  - name: "user_intent"
+    type: "categorical"
+    description: "Inferred user intent"
+    allowed_values: ["query", "command", "feedback", "clarification", "abort", "unknown"]
+    volatility: "fast"
+    source: "inference"
+    update_cadence: "per_message"
+    reliability_score: 0.8
+    observable: false  # Latent
+
+  # ============================================
+  # RISK/SAFETY VARIABLES
+  # ============================================
+  - name: "risk_level"
+    type: "continuous"
+    description: "Current operational risk level"
+    range: [0, 1]
+    volatility: "moderate"
+    source: "derived"
+    update_cadence: "per_step"
+    reliability_score: 0.85
+    observable: true
+
+  - name: "safety_margin"
+    type: "continuous"
+    description: "Distance from safety boundaries"
+    range: [0, 1]
+    volatility: "moderate"
+    source: "derived"
+    update_cadence: "per_step"
+    reliability_score: 0.9
+    observable: true
+
+  - name: "uncertainty_level"
+    type: "continuous"
+    description: "Overall uncertainty in environment model"
+    range: [0, 1]
+    volatility: "fast"
+    source: "derived"
+    update_cadence: "per_step"
+    reliability_score: 0.8
+    observable: true
+
+  # ============================================
+  # EXTERNAL ENVIRONMENT VARIABLES
+  # ============================================
+  - name: "external_api_status"
+    type: "categorical"
+    description: "Status of external API dependencies"
+    allowed_values: ["healthy", "degraded", "unavailable", "unknown"]
+    volatility: "moderate"
+    source: "external"
+    update_cadence: "periodic"
+    reliability_score: 0.9
+    observable: true
+
+  - name: "network_latency"
+    type: "continuous"
+    description: "Network latency in milliseconds"
+    range: [0, null]
+    volatility: "fast"
+    source: "sensor"
+    update_cadence: "per_request"
+    reliability_score: 0.95
+    observable: true
+
+  - name: "system_load"
+    type: "continuous"
+    description: "System resource utilization"
+    range: [0, 1]
+    volatility: "fast"
+    source: "sensor"
+    update_cadence: "periodic"
+    reliability_score: 0.95
+    observable: true
+
+  # ============================================
+  # CONTEXT VARIABLES
+  # ============================================
+  - name: "conversation_context"
+    type: "embedding"
+    description: "Embedding of current conversation context"
+    dimensions: 512
+    volatility: "moderate"
+    source: "derived"
+    update_cadence: "per_message"
+    reliability_score: 0.85
+    observable: true
+
+  - name: "domain_context"
+    type: "categorical"
+    description: "Current operational domain"
+    allowed_values: ["general", "technical", "creative", "analytical", "advisory"]
+    volatility: "slow"
+    source: "inference"
+    update_cadence: "on_change"
+    reliability_score: 0.9
+    observable: true
+
+  - name: "session_history_length"
+    type: "discrete"
+    description: "Number of interactions in current session"
+    range: [0, null]
+    volatility: "moderate"
+    source: "internal"
+    update_cadence: "per_interaction"
+    reliability_score: 1.0
+    observable: true
+
+# Variable relationships
+relationships:
+  - from: "risk_level"
+    to: "safety_margin"
+    type: "inverse"
+    description: "Higher risk reduces safety margin"
+
+  - from: "uncertainty_level"
+    to: "agent_confidence"
+    type: "inverse"
+    description: "Higher uncertainty reduces confidence"
+
+  - from: "task_progress"
+    to: "user_satisfaction"
+    type: "positive"
+    description: "Task progress tends to increase satisfaction"
+
+  - from: "constraint_violations"
+    to: "risk_level"
+    type: "positive"
+    description: "Violations increase risk"
+
+# Update frequency groups
+update_groups:
+  real_time:
+    interval: "per_step"
+    variables: ["current_time", "time_of_day"]
+
+  fast:
+    interval: "per_action"
+    variables: ["agent_confidence", "uncertainty_level", "network_latency"]
+
+  moderate:
+    interval: "per_decision"
+    variables: ["risk_level", "safety_margin", "task_progress"]
+
+  slow:
+    interval: "on_change"
+    variables: ["active_goals", "task_priority", "domain_context"]
+
+# Validation rules
+validation:
+  - name: "risk_safety_consistency"
+    rule: "risk_level + safety_margin <= 1.5"
+    description: "Risk and safety margin should be inversely related"
+
+  - name: "confidence_uncertainty_consistency"
+    rule: "agent_confidence + uncertainty_level <= 1.5"
+    description: "Confidence and uncertainty should be inversely related"

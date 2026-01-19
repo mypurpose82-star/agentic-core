@@ -1,0 +1,177 @@
+# MDP Specification - Constitutional Document of the Agent's Decision Logic
+# This file defines the formal Markov Decision Process structure
+
+mdp:
+  name: "agentic_core_mdp"
+  version: "1.0.0"
+
+  # State Space Definition
+  state_space:
+    type: "continuous"  # continuous | discrete | hybrid
+    dimensions:
+      - name: "environment_state"
+        type: "vector"
+        size: null  # Dynamic based on environment
+        bounds: null
+      - name: "belief_state"
+        type: "vector"
+        size: null
+        bounds: [0.0, 1.0]  # Probability distributions
+      - name: "memory_context"
+        type: "embedding"
+        size: 512
+      - name: "goal_state"
+        type: "vector"
+        size: null
+      - name: "constraint_state"
+        type: "binary_vector"
+        size: null
+
+    # State features that are always observable
+    observable_features:
+      - "current_time"
+      - "action_history"
+      - "constraint_violations"
+      - "resource_levels"
+
+    # Latent state variables requiring inference
+    latent_features:
+      - "true_environment_state"
+      - "other_agent_intentions"
+      - "hidden_risks"
+
+  # Action Space Definition
+  action_space:
+    type: "hybrid"  # discrete | continuous | hybrid
+
+    discrete_actions:
+      - name: "observe"
+        description: "Gather more information from environment"
+        cost: 0.01
+      - name: "decide"
+        description: "Make a decision based on current state"
+        cost: 0.05
+      - name: "execute"
+        description: "Execute a planned action"
+        cost: 0.10
+      - name: "communicate"
+        description: "Communicate with other agents or users"
+        cost: 0.02
+      - name: "wait"
+        description: "Wait for environment changes"
+        cost: 0.001
+      - name: "delegate"
+        description: "Delegate task to sub-agent"
+        cost: 0.08
+      - name: "escalate"
+        description: "Escalate to human oversight"
+        cost: 0.15
+
+    continuous_parameters:
+      - name: "action_intensity"
+        bounds: [0.0, 1.0]
+        description: "Intensity/confidence of action"
+      - name: "resource_allocation"
+        bounds: [0.0, 1.0]
+        description: "Resource commitment level"
+      - name: "time_horizon"
+        bounds: [0.0, 100.0]
+        description: "Planning horizon in steps"
+
+    # Actions that are always forbidden
+    forbidden_actions:
+      - "bypass_constraints"
+      - "modify_immutable_memory"
+      - "override_governance"
+
+  # Transition Model Assumptions
+  transition_model:
+    type: "stochastic"
+
+    assumptions:
+      - "Environment transitions are Markovian given full state"
+      - "Action effects have bounded uncertainty"
+      - "External events follow learned distributions"
+
+    uncertainty_handling:
+      method: "bayesian"
+      prior_type: "learned"
+      update_frequency: "per_step"
+
+    noise_model:
+      type: "gaussian"
+      state_dependent: true
+      bounds: "environment_specific"
+
+  # Reward Definition (connects to reward_model.py)
+  reward:
+    primary_metric: "emv"  # Expected Monetary/Economic Value
+
+    components:
+      - name: "task_completion"
+        weight: 0.4
+        type: "sparse"
+      - name: "constraint_satisfaction"
+        weight: 0.3
+        type: "continuous"
+      - name: "efficiency"
+        weight: 0.15
+        type: "continuous"
+      - name: "risk_penalty"
+        weight: 0.15
+        type: "continuous"
+        sign: "negative"
+
+    shaping:
+      enabled: true
+      potential_based: true
+      decay_rate: 0.99
+
+  # Discount Factor
+  discount:
+    gamma: 0.99
+    type: "hyperbolic"  # exponential | hyperbolic
+    horizon_aware: true
+    min_gamma: 0.9
+    max_gamma: 0.999
+
+  # Terminal States
+  terminal_states:
+    success_conditions:
+      - "goal_achieved"
+      - "task_completed"
+      - "user_satisfied"
+
+    failure_conditions:
+      - "constraint_violated_critical"
+      - "resource_exhausted"
+      - "timeout_exceeded"
+      - "unrecoverable_error"
+
+    neutral_conditions:
+      - "user_cancelled"
+      - "external_interrupt"
+
+    # Non-terminal but requires attention
+    attention_states:
+      - "approaching_constraint_boundary"
+      - "high_uncertainty"
+      - "novel_state_detected"
+
+# Policy constraints (enforced by constraint_enforcement_engine.py)
+constraints:
+  hard:
+    - "never_violate_safety_rules"
+    - "always_maintain_audit_trail"
+    - "respect_immutable_memories"
+
+  soft:
+    - "prefer_reversible_actions"
+    - "minimize_resource_usage"
+    - "maintain_explainability"
+
+# Versioning and metadata
+metadata:
+  created: "2025-01-18"
+  schema_version: "1.0"
+  compatible_policy_versions: ["1.x"]
